@@ -17,6 +17,10 @@ const MWA_QUIZZES = {
 };
 
 const MWAQuiz=(()=>{
+  /* تظبيط شكل كارت السؤال على الشاشات الصغيرة */
+  const st=document.createElement("style");
+  st.textContent=".qz .card{justify-content:safe center}@media(max-height:760px){.qz .card{padding:14px}.qz .card h3{font-size:17px;margin-bottom:10px}.qz .card .pill{margin-bottom:8px;font-size:12px}.qz .opts{gap:8px}.qz .opts button{padding:9px 14px;font-size:15px}.qz .msg{margin-top:8px;min-height:20px}}";
+  document.head.appendChild(st);
   let player=null,timer=null,checks=[],cur=0,busy=false,vid="",apiLoading=false;
   const $=id=>document.getElementById(id);
   /* للتجربة السريعة: افتح الصفحة بـ ?qztest=10 يخلي أول سؤال يظهر بعد ١٠ ثواني */
