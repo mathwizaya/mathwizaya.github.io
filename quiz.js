@@ -94,14 +94,14 @@ const MWAQuiz=(()=>{
     $("qzHint").style.display="";
     $("qzQ").textContent=q.q;
     $("qzMsg").textContent="";$("qzMsg").className="msg";
-    const box=$("qzOpts");box.innerHTML="";
+    const ob=$("qzOpts");ob.innerHTML="";
     q.choices.forEach((ch,i)=>{
       const b=document.createElement("button");b.type="button";b.textContent=ch;
       b.onclick=()=>{
         const m=$("qzMsg");
         if(i===q.a){
           b.classList.add("ok");
-          Array.prototype.forEach.call(box.children,x=>{x.disabled=true;});
+          Array.prototype.forEach.call(ob.children,x=>{x.disabled=true;});
           m.textContent="برافو! إجابة صحيحة";m.className="msg ok";
           setTimeout(()=>{cur++;dots();$("qzCard").classList.remove("on");box().classList.remove("asking");busy=false;try{player.playVideo();}catch(e){}},1200);
         }else{
@@ -109,7 +109,7 @@ const MWAQuiz=(()=>{
           m.textContent="إجابة غلط، فكّر كويس وحاول تاني";m.className="msg no";
         }
       };
-      box.appendChild(b);
+      ob.appendChild(b);
     });
     dots();
     box().classList.add("asking");
