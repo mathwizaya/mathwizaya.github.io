@@ -19,7 +19,12 @@ const MWA_QUIZZES = {
 const MWAQuiz=(()=>{
   /* تظبيط شكل كارت السؤال على الشاشات الصغيرة */
   const st=document.createElement("style");
-  st.textContent=".qz .card{justify-content:safe center}@media(max-height:760px){.qz .card{padding:14px}.qz .card h3{font-size:17px;margin-bottom:10px}.qz .card .pill{margin-bottom:8px;font-size:12px}.qz .opts{gap:8px}.qz .opts button{padding:9px 14px;font-size:15px}.qz .msg{margin-top:8px;min-height:20px}}";
+  st.textContent=".qz .card{justify-content:safe center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}"
+    +".qz .card.shielded>*{visibility:hidden;pointer-events:none}"
+    +".qz .card.shielded:before{content:'السؤال مخفي مؤقتاً · ارجع للصفحة عشان تكمل';visibility:visible;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6b3df0;font-weight:800;padding:20px;text-align:center}"
+    +"@media(max-width:640px){.qz{padding:0}.qz .box{height:100vh;max-height:100vh;border-radius:0}.qz .box.asking .stage{flex:1;aspect-ratio:auto;min-height:0}.qz .qtop{padding:12px 14px;font-size:14px}}"
+    +"@media(max-height:760px){.qz .card{padding:14px}.qz .card h3{font-size:17px;margin-bottom:10px}.qz .card .pill{margin-bottom:8px;font-size:12px}.qz .opts{gap:8px}.qz .opts button{padding:9px 14px;font-size:15px}.qz .msg{margin-top:8px;min-height:20px}}"
+    +"@media print{.qz{display:none!important}}";
   document.head.appendChild(st);
   let player=null,timer=null,checks=[],cur=0,busy=false,vid="",apiLoading=false;
   const $=id=>document.getElementById(id);
@@ -31,6 +36,10 @@ const MWAQuiz=(()=>{
     if(!apiLoading){apiLoading=true;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);}
     const w=setInterval(()=>{if(window.YT&&YT.Player){clearInterval(w);cb();}},200);
   }
+  const box=()=>document.querySelector(".qz .box");
+  /* حماية السؤال من النسخ والتصوير قدر الإمكان: إخفاء لو الطالب ساب الصفحة،
+     ومنع القائمة والنسخ والطباعة. (مفيش موقع يقدر يمنع الاسكرين شوت نفسه) */
+  const shield=on=>{const c=$("qzCard");if(c)c.classList.toggle("shielded",!!on&&c.classList.contains("on"));};
   function open(id,title){
     vid=id;cur=0;busy=false;
     $("qzTitle").textContent=title||"الحصة";
@@ -38,8 +47,19 @@ const MWAQuiz=(()=>{
     $("qzMsg").textContent="";
     $("qz").classList.add("on");
     document.body.style.overflow="hidden";
+    const z=$("qz");
+    z.oncontextmenu=e=>e.preventDefault();
+    z.oncopy=e=>e.preventDefault();
+    document.addEventListener("visibilitychange",shieldVis);
+    window.addEventListener("blur",shieldOn);
+    window.addEventListener("focus",shieldOff);
+    window.addEventListener("beforeprint",shieldOn);
+    window.addEventListener("afterprint",shieldOff);
     loadApi(start);
   }
+  const shieldVis=()=>shield(document.hidden);
+  const shieldOn=()=>shield(true);
+  const shieldOff=()=>shield(false);
   function start(){
     if(player){try{player.destroy();}catch(e){}player=null;}
     $("qzPlayerWrap").innerHTML='<div id="qzPlayer"></div>';
@@ -83,7 +103,7 @@ const MWAQuiz=(()=>{
           b.classList.add("ok");
           Array.prototype.forEach.call(box.children,x=>{x.disabled=true;});
           m.textContent="برافو! إجابة صحيحة";m.className="msg ok";
-          setTimeout(()=>{cur++;dots();$("qzCard").classList.remove("on");busy=false;try{player.playVideo();}catch(e){}},1200);
+          setTimeout(()=>{cur++;dots();$("qzCard").classList.remove("on");box().classList.remove("asking");busy=false;try{player.playVideo();}catch(e){}},1200);
         }else{
           b.classList.add("no");b.disabled=true;
           m.textContent="إجابة غلط، فكّر كويس وحاول تاني";m.className="msg no";
@@ -92,6 +112,7 @@ const MWAQuiz=(()=>{
       box.appendChild(b);
     });
     dots();
+    box().classList.add("asking");
     $("qzCard").classList.add("on");
   }
   function endCard(){
@@ -100,8 +121,9 @@ const MWAQuiz=(()=>{
     $("qzHint").style.display="none";
     $("qzQ").textContent="أحسنت! خلّصت الشرح كله";
     $("qzMsg").textContent="";$("qzMsg").className="msg";
-    const box=$("qzOpts");box.innerHTML="";
-    const b=document.createElement("button");b.type="button";b.textContent="إنهاء";b.onclick=close;box.appendChild(b);
+    const ob=$("qzOpts");ob.innerHTML="";
+    const b=document.createElement("button");b.type="button";b.textContent="إنهاء";b.onclick=close;ob.appendChild(b);
+    box().classList.add("asking");
     $("qzCard").classList.add("on");
   }
   function close(){
@@ -110,6 +132,11 @@ const MWAQuiz=(()=>{
     $("qz").classList.remove("on");
     document.body.style.overflow="";
     $("qzCard").classList.remove("on");
+    document.removeEventListener("visibilitychange",shieldVis);
+    window.removeEventListener("blur",shieldOn);
+    window.removeEventListener("focus",shieldOff);
+    window.removeEventListener("beforeprint",shieldOn);
+    window.removeEventListener("afterprint",shieldOff);
   }
   const bind=()=>{const c=$("qzClose");if(c)c.onclick=close;};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
