@@ -204,8 +204,8 @@ async function tabQuiz(){
     const line=(r)=>{
       const ch=(r&&r.choices)||["","","",""];while(ch.length<4)ch.push("");
       const ans=r?r.answer:0;
-      return `<div class="qrow" data-id="${r?r.id:""}"><label>نص السؤال</label><textarea data-f="q">${esc(r?r.question:"")}</textarea>
-      ${ch.map((c,i)=>`<div class="qch ${i===ans?"right":""}"><b>${i+1}</b><input data-f="c" placeholder="${i<2?"اختيار "+(i+1):"اختيار "+(i+1)+" (اختياري)"}" value="${esc(c)}"></div>`).join("")}
+      return `<div class="qrow" data-id="${r?r.id:""}"><label>نص السؤال</label><textarea data-f="q" dir="auto">${esc(r?r.question:"")}</textarea>
+      ${ch.map((c,i)=>`<div class="qch ${i===ans?"right":""}"><b>${i+1}</b><input data-f="c" dir="auto" placeholder="${i<2?"اختيار "+(i+1):"اختيار "+(i+1)+" (اختياري)"}" value="${esc(c)}"></div>`).join("")}
       <div class="qmeta"><div><label>رقم الإجابة الصح</label><select data-f="a">${ch.map((c,i)=>`<option value="${i}" ${i===ans?"selected":""}>${i+1}</option>`).join("")}</select></div>
       <div><label>الدقيقة (اختياري)</label><input data-f="m" type="number" min="0" step="any" dir="ltr" placeholder="تلقائي" value="${r&&r.at_minute!=null?r.at_minute:""}"></div></div>
       <div class="acts"><button data-a="save">${r?"حفظ":"إضافة السؤال"}</button>${r?'<button class="danger" data-a="del">حذف</button>':""}</div></div>`;
