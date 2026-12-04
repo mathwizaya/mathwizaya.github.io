@@ -12,6 +12,11 @@ h1{font-size:26px;margin:6px 0 14px}h2{font-size:20px;margin:22px 0 10px}h3{font
 .card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 28px rgba(60,30,140,.09);margin-bottom:16px}
 label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px;color:#4a3f85}
 input,select,textarea{width:100%;font:inherit;font-size:15px;padding:11px 12px;border:1.5px solid #ddd6f5;border-radius:12px;background:#fff;color:#1b1340}
+.qrow{border:1.5px solid #eee9fb;border-radius:14px;padding:14px;margin-bottom:12px;background:#fcfbff}
+.qrow textarea{min-height:64px;resize:vertical}
+.qch{display:flex;gap:8px;align-items:center;margin-top:8px}.qch b{width:26px;height:26px;border-radius:50%;background:#ece6ff;color:#4b2bc0;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}.qch.right b{background:#0e7a43;color:#fff}.qch.right input{border-color:#0e7a43}
+.qmeta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.qrow .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .pwrap{position:relative}.pwrap input{padding-right:46px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:0;border:0;background:transparent;color:#6b3df0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px}.eye:hover{background:#f1ecff}.eye svg{width:22px;height:22px}
 input:focus,select:focus{outline:none;border-color:#6b3df0}
 button,.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;background:#6b3df0;color:#fff;font-size:15px;text-decoration:none;display:inline-block;transition:background .2s,color .2s}
@@ -118,9 +123,9 @@ async function parentView(){
 }
 /* ---------- admin ---------- */
 function adminView(){
-  app.innerHTML=`<h1>لوحة ميس آية</h1><div class="tabs">${[["students","الطلاب والنتائج"],["parents","أولياء الأمور"],["lessons","الشروحات"],["classes","الحصص"]].map(([k,t])=>`<button data-t="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div><div id="tabc"></div>`;
+  app.innerHTML=`<h1>لوحة ميس آية</h1><div class="tabs">${[["students","الطلاب والنتائج"],["parents","أولياء الأمور"],["lessons","الشروحات"],["quiz","أسئلة الشرح"],["classes","الحصص"]].map(([k,t])=>`<button data-t="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div><div id="tabc"></div>`;
   app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;adminView()});
-  ({students:tabStudents,parents:tabParents,lessons:tabLessons,classes:tabClasses})[tab]();
+  ({students:tabStudents,parents:tabParents,lessons:tabLessons,quiz:tabQuiz,classes:tabClasses})[tab]();
 }
 /* generic editable rows: cols [{k,l,t,opts}] */
 function rowsEditor(el,table,cols,rows,defaults,after,order){
@@ -181,6 +186,54 @@ async function tabLessons(){
   el.innerHTML='<div class="card"><p class="hint" style="margin:0 0 12px">الشروحات (رابط يوتيوب) بتظهر في الصفحة الرئيسية بالترتيب. لو الرابط فاضي بتظهر كبطاقة قريبًا.</p><div id="le"></div></div>';
   rowsEditor($("le"),"lessons",[{k:"title",l:"عنوان الشرح"},{k:"url",l:"رابط (يوتيوب)",dir:1},{k:"grade",l:"الصف"},{k:"sort",l:"الترتيب",t:"number"}],data,{sort:(data.length+1)},tabLessons);
 }
+async function tabQuiz(){
+  const el=$("tabc");el.innerHTML='<div class="card">جاري التحميل...</div>';
+  const {data:ls,error}=await sb.from("lessons").select("*").order("sort");
+  if(error)return flash(el,errTxt(error),"err");
+  const vidOf=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:""};
+  const lessons=(ls||[]).map(l=>({...l,vid:vidOf(l.url)})).filter(l=>l.vid);
+  if(!lessons.length){el.innerHTML='<div class="card"><div class="msg info">ضيفي شرح برابط يوتيوب الأول من تبويب "الشروحات"، وبعدها تقدري تكتبي أسئلته هنا.</div></div>';return}
+  if(!window.selLesson||!lessons.find(l=>l.vid===window.selLesson))window.selLesson=lessons[0].vid;
+  el.innerHTML=`<div class="card"><p class="hint" style="margin:0 0 12px">الأسئلة دي بتظهر للطالب وهو بيشوف الشرح وبتوقف الفيديو لحد ما يجاوب. لو سبتي خانة الدقيقة فاضية السؤال بيظهر لوحده كل ١٥ دقيقة بالترتيب. الطالب معاه محاولتين، وبعدها الشرح بيرجع من اللي قبل السؤال.</p><label>اختاري الشرح</label><select id="ql">${lessons.map(l=>`<option value="${l.vid}" ${l.vid===window.selLesson?"selected":""}>${esc(l.title)}</option>`).join("")}</select><div id="qe" style="margin-top:14px"></div></div>`;
+  $("ql").onchange=e=>{window.selLesson=e.target.value;loadQ()};
+  loadQ();
+  async function loadQ(){
+    const box=$("qe");box.innerHTML="جاري التحميل...";
+    const {data,error}=await sb.from("quiz_questions").select("*").eq("video_id",window.selLesson).order("sort");
+    if(error)return flash(box,errTxt(error),"err");
+    const line=(r)=>{
+      const ch=(r&&r.choices)||["","","",""];while(ch.length<4)ch.push("");
+      const ans=r?r.answer:0;
+      return `<div class="qrow" data-id="${r?r.id:""}"><label>نص السؤال</label><textarea data-f="q">${esc(r?r.question:"")}</textarea>
+      ${ch.map((c,i)=>`<div class="qch ${i===ans?"right":""}"><b>${i+1}</b><input data-f="c" placeholder="${i<2?"اختيار "+(i+1):"اختيار "+(i+1)+" (اختياري)"}" value="${esc(c)}"></div>`).join("")}
+      <div class="qmeta"><div><label>رقم الإجابة الصح</label><select data-f="a">${ch.map((c,i)=>`<option value="${i}" ${i===ans?"selected":""}>${i+1}</option>`).join("")}</select></div>
+      <div><label>الدقيقة (اختياري)</label><input data-f="m" type="number" min="0" step="any" dir="ltr" placeholder="تلقائي" value="${r&&r.at_minute!=null?r.at_minute:""}"></div></div>
+      <div class="acts"><button data-a="save">${r?"حفظ":"إضافة السؤال"}</button>${r?'<button class="danger" data-a="del">حذف</button>':""}</div></div>`;
+    };
+    box.innerHTML=(data||[]).map(line).join("")+`<h3 style="margin:18px 0 8px">إضافة سؤال جديد</h3>`+line(null);
+    box.querySelectorAll(".qrow").forEach(row=>{
+      row.querySelector('[data-f="a"]').onchange=e=>{row.querySelectorAll(".qch").forEach((d,i)=>d.classList.toggle("right",i===+e.target.value))};
+      row.querySelector('[data-a="save"]').onclick=async()=>{
+        const q=row.querySelector('[data-f="q"]').value.trim();
+        const all=[...row.querySelectorAll('[data-f="c"]')].map(i=>i.value.trim());
+        let a=+row.querySelector('[data-f="a"]').value;
+        if(!q)return flash(box,"اكتبي نص السؤال","err");
+        if(!all[a])return flash(box,"الإجابة الصح لازم تكون اختيار مكتوب","err");
+        const correct=all[a];const choices=all.filter(Boolean);a=choices.indexOf(correct);
+        if(choices.length<2)return flash(box,"اكتبي اختيارين على الأقل","err");
+        const m=row.querySelector('[data-f="m"]').value;
+        const obj={video_id:window.selLesson,question:q,choices,answer:a,at_minute:m===""?null:Number(m)};
+        const id=row.dataset.id;
+        if(!id)obj.sort=(data||[]).length+1;
+        const r=id?await sb.from("quiz_questions").update(obj).eq("id",id):await sb.from("quiz_questions").insert(obj);
+        if(r.error)return flash(box,errTxt(r.error),"err");
+        flash(box,"تم الحفظ");setTimeout(loadQ,500);
+      };
+      const d=row.querySelector('[data-a="del"]');
+      if(d)d.onclick=async()=>{if(!confirm("متأكدة من حذف السؤال؟"))return;const r=await sb.from("quiz_questions").delete().eq("id",row.dataset.id);if(r.error)return flash(box,errTxt(r.error),"err");loadQ()};
+    });
+  }
+}
 async function tabClasses(){
   const el=$("tabc");const {data,error}=await sb.from("classes").select("*").order("starts_at");
   if(error)return flash(el,errTxt(error),"err");
@@ -189,4 +242,3 @@ async function tabClasses(){
 }
 init();
 </script><a class="homefab" href="./" aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6 12 3.2l9 7.4"/><path d="M5.6 9.7V20.8h12.8V9.7"/><path d="M9.6 20.8v-5.9h4.8v5.9"/></svg></a></body></html>
-
