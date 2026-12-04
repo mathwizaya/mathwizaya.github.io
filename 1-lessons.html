@@ -1,0 +1,128 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الشروحات · Math Wiz Aya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0}
+body{font-family:"Noto Sans Arabic","Noto Naskh Arabic",system-ui,Arial,sans-serif;color:#1b1340;background:#fbf9ff}
+.hero{background:linear-gradient(135deg,#2b1a7a,#6b3df0 60%,#ff6fb1);color:#fff;padding:28px 8% 44px;position:relative;overflow:hidden}
+nav{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+nav a{color:#fff;text-decoration:none;margin-right:22px;font-weight:500;opacity:.9}
+nav>div:last-child{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+nav>div:last-child a{margin:0;opacity:1;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:44px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);font-size:15px;font-weight:700;transition:background .2s,color .2s,transform .2s}
+nav>div:last-child a:hover,nav>div:last-child a:active,nav>div:last-child a:focus,nav>div:last-child a.on{background:#ffd54a;color:#2b1a7a;border-color:#ffd54a;transform:translateY(-2px)}
+@media(max-width:800px){nav>div:last-child{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}nav>div:last-child a{padding:0 8px;font-size:14px}nav>div:last-child a:last-child{grid-column:1/-1}}
+.logo{font-size:40px;direction:ltr;display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.3px}.logo svg{width:58px;height:58px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}.logo b{color:#ffd54a}
+.hero h1{font-size:44px;line-height:1.3;margin:34px 0 12px}.hero h1 span{color:#ffd54a}
+.hero p{font-size:18px;max-width:560px;opacity:.95;line-height:1.7}
+.sym{position:absolute;font-weight:800;color:rgba(255,255,255,.14);direction:ltr}
+.qz-badge{display:inline-block;background:#e6f9ee;color:#138a4a;font-weight:700;border-radius:20px;padding:6px 16px;font-size:14px;margin-top:16px}
+section{padding:50px 8%}
+h2{font-size:30px;margin-bottom:26px;text-align:center}
+.grade{background:#fff;border-radius:22px;box-shadow:0 8px 24px rgba(107,61,240,.1);margin:0 auto 22px;max-width:820px;overflow:hidden}
+.grade .gh{display:flex;align-items:center;gap:12px;padding:18px 24px;background:linear-gradient(135deg,#2b1a7a,#6b3df0);color:#fff}
+.grade .gh i{font-style:normal;background:#ffd54a;color:#2b1a7a;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.grade .gh h3{font-size:20px}
+.grade .gh .n{margin-inline-start:auto;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.ls{list-style:none;padding:8px 0}
+.ls li{display:flex;align-items:center;gap:14px;padding:14px 24px;border-top:1px solid #f0ebff}
+.ls li:first-child{border-top:none}
+.ls .play{flex:none;width:64px;height:44px;border-radius:12px;background:linear-gradient(135deg,#2b1a7a,#6b3df0);background-size:cover;background-position:center;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;padding:0}
+.ls .play:after{content:"";border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #ffd54a;margin-left:3px}
+.ls .ti{flex:1;min-width:0}
+.ls .ti b{display:block;font-size:16px;line-height:1.5}
+.ls .ti small{color:#7a74a0;font-size:13px}
+.ls .watch{flex:none;background:#ffd54a;color:#2b1a7a;font-weight:800;font-family:inherit;border:none;border-radius:999px;padding:9px 20px;font-size:14px;cursor:pointer;transition:transform .2s}
+.ls .watch:hover{transform:translateY(-2px)}
+.soon{padding:18px 24px;display:flex;align-items:center;gap:12px;color:#7a74a0;font-size:15px}
+.soon .bdg{flex:none;background:#fff3c9;color:#8a6d00;font-weight:800;border-radius:999px;padding:4px 16px;font-size:13px}
+.note{max-width:820px;margin:6px auto 0;background:#f3eeff;color:#4b2bc0;border-radius:16px;padding:14px 20px;font-size:14px;font-weight:600;line-height:1.8;text-align:center}
+.cta{text-align:center;background:#fff3c9;padding:50px 8%}
+.cta .btn{display:inline-block;padding:14px 28px;border-radius:40px;background:#6b3df0;color:#fff;font-weight:800;text-decoration:none}
+footer{text-align:center;padding:24px;color:#7a74a0;font-size:14px}
+@media(max-width:800px){.logo{font-size:28px}.logo svg{width:40px;height:40px}nav{flex-direction:column;gap:12px}.hero h1{font-size:30px}.ls .watch{padding:8px 14px;font-size:13px}}
+.qz{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;background:rgba(27,19,64,.96);padding:12px}
+.qz.on{display:flex}
+.qz .box{background:#fff;border-radius:24px;width:100%;max-width:760px;overflow:hidden;display:flex;flex-direction:column;max-height:96vh}
+.qz .qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;background:#2b1a7a;color:#fff;font-weight:800}
+.qz .qtop button{background:transparent;border:2px solid #fff;color:#fff;border-radius:999px;padding:6px 16px;font-family:inherit;font-weight:700;cursor:pointer;font-size:14px;white-space:nowrap}
+.qz .stage{position:relative;background:#000;aspect-ratio:16/9;width:100%}
+.qz .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.qz .card{position:absolute;inset:0;background:#fbf9ff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;overflow:auto}
+.qz .card.on{display:flex}
+.qz .card .pill{background:#ffd54a;color:#2b1a7a;font-weight:800;border-radius:999px;padding:5px 18px;font-size:14px;margin-bottom:14px}
+.qz .card h3{font-size:22px;margin-bottom:18px;line-height:1.6;color:#1b1340;direction:ltr}
+.qz .opts{display:grid;gap:10px;width:100%;max-width:460px;direction:ltr}
+.qz .opts button{background:#fff;border:2.5px solid #6b3df0;color:#2b1a7a;border-radius:16px;padding:13px 16px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+.qz .opts button:hover{background:#f3eeff}
+.qz .opts button:disabled{opacity:.55;cursor:default}
+.qz .opts button.ok{background:#e6f9ee;border-color:#138a4a;color:#138a4a;opacity:1}
+.qz .opts button.no{background:#ffe9ec;border-color:#d63c52;color:#d63c52;animation:shk .35s}
+@keyframes shk{25%{transform:translateX(6px)}50%{transform:translateX(-6px)}75%{transform:translateX(4px)}}
+.qz .msg{margin-top:14px;font-weight:800;min-height:26px}
+.qz .msg.ok{color:#138a4a}.qz .msg.no{color:#d63c52}
+.qz .hint{margin-top:4px;color:#7a74a0;font-size:14px}
+.qz .dots{display:flex;gap:8px;justify-content:center;padding:12px;background:#f3eeff;min-height:36px}
+.qz .dots i{width:12px;height:12px;border-radius:50%;background:#cfc4f5}
+.qz .dots i.done{background:#138a4a}
+.qz .dots i.now{background:#ffd54a;outline:2px solid #2b1a7a}
+.homefab{position:fixed;inset-inline-end:18px;bottom:18px;z-index:90;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#6b3df0;color:#ffd54a;border:2px solid #ffd54a;box-shadow:0 10px 26px rgba(43,26,122,.35);text-decoration:none;transition:background .2s,color .2s,transform .2s}.homefab:hover,.homefab:focus-visible{background:#ffd54a;color:#2b1a7a;transform:translateY(-3px)}.homefab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:800px){.homefab{width:46px;height:46px;inset-inline-end:14px;bottom:14px}.homefab svg{width:22px;height:22px}}</style></head><body>
+<div class="hero"><span class="sym" style="font-size:150px;left:3%;bottom:-24px">∑</span><span class="sym" style="font-size:110px;right:8%;top:30px">π</span>
+<nav><div class="logo"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="15" fill="#ffd54a"/><text x="26" y="37" text-anchor="middle" font-size="34" font-weight="800" fill="#2b1a7a" font-family="Georgia,serif">π</text><circle cx="42" cy="11" r="6" fill="#ff6fb1"/><path d="M42 8v6M39 11h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg><span>Math <b>Wiz</b> Aya</span></div><div><a href="index.html#about">عن ميس آية</a><a href="index.html">الكورسات</a><a class="on" href="lessons.html">الشروحات</a><a href="portal.html">متابعة ولي الأمر</a><a href="index.html#contact">تواصل معنا</a></div></nav>
+<h1>الشروحات · <span>قوائم الدروس</span></h1>
+<p>كل شروحات الماث بالإنجليزي مع ميس آية، مرتبة في قوائم حسب الصف الدراسي. اختار صفك وابدأ اتفرج.</p>
+<div><span class="qz-badge">الشرح بيقف كل ١٥ دقيقة بسؤال سريع، ومفيش تكمل غير لما تجاوب صح</span></div>
+</div>
+<section><div id="grades"></div>
+<div class="note">القوائم دي بتتحدث تلقائياً أول ما ميس آية تضيف شرح جديد من لوحة التحكم بتاعتها. اللي فاضي دلوقتي مكتوب عليه «قريباً» لحد ما الشروحات تنزل.</div>
+</section>
+<section class="cta"><h2>مش لاقي الشرح اللي محتاجه؟</h2><a class="btn" href="index.html#contact">كلم ميس آية</a></section>
+<footer>© 2026 Math Wiz Aya</footer>
+<div class="qz" id="qz"><div class="box">
+ <div class="qtop"><span id="qzTitle">الحصة</span><button id="qzClose" type="button">إنهاء الحصة ✕</button></div>
+ <div class="stage"><div id="qzPlayerWrap"><div id="qzPlayer"></div></div>
+  <div class="card" id="qzCard">
+   <div class="pill" id="qzPill">سؤال سريع قبل ما نكمل</div>
+   <h3 id="qzQ"></h3>
+   <div class="opts" id="qzOpts"></div>
+   <div class="msg" id="qzMsg"></div>
+   <div class="hint" id="qzHint">لازم تختار الإجابة الصحيحة عشان الشرح يكمل · مفيش تخطي</div>
+  </div>
+ </div>
+ <div class="dots" id="qzDots"></div>
+</div></div>
+<script src="quiz.js"></script><script>
+/* القوائم بتتبني من قاعدة بيانات المدرسة (نفس مصدر الصفحة الرئيسية)،
+   ولو الاتصال فشل بتظهر نفس الدروس المعروضة على الرئيسية. */
+const yid=u=>{const m=(u||"").match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:"")};
+const e=s=>String(s==null?"":s).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
+const FALLBACK=[{title:"Lesson 1: Decimals to the thousandths place",url:"https://youtu.be/aDgtnaSx_fI",grade:"الصف الخامس",sort:1}];
+/* ترتيب المراحل من الرابع للثانوي؛ أي صف جديد ميس آية تكتبه في اللوحة هيظهر لوحده في مكانه */
+const GRADES=["الصف الرابع","الصف الخامس","الصف السادس","الصف الأول الإعدادي","الصف الثاني الإعدادي","الصف الثالث الإعدادي","الصف الأول الثانوي","الصف الثاني الثانوي","الصف الثالث الثانوي","الثانوي"];
+const ICONS=["٤","٥","٦","١","٢","٣","١","٢","٣","π"];
+function gidx(g){g=g||"";for(let i=0;i<GRADES.length;i++)if(g.indexOf(GRADES[i])>-1)return i;return -1}
+function li(v){
+ const id=yid(v.url),th=id?` style="background-image:linear-gradient(rgba(43,26,122,.45),rgba(43,26,122,.45)),url('https://i.ytimg.com/vi/${id}/mqdefault.jpg')"`:"";
+ const t=e(v.title);
+ const body=id?`<button class="play"${th} data-t="${t}" onclick="MWAQuiz.open('${id}',this.dataset.t)" aria-label="تشغيل ${t}"></button>`:`<span class="play" style="cursor:default"></span>`;
+ const btn=id?`<button class="watch" data-t="${t}" onclick="MWAQuiz.open('${id}',this.dataset.t)">اتفرج</button>`:`<span class="bdg" style="background:#fff3c9;color:#8a6d00;font-weight:800;border-radius:999px;padding:6px 16px;font-size:13px">قريباً</span>`;
+ return `<li>${body}<span class="ti"><b>${t}</b><small>${e(v.grade||"")}</small></span>${btn}</li>`;
+}
+function render(lessons){
+ const byG={},extra=[];
+ lessons.slice().sort((a,b)=>(a.sort||99)-(b.sort||99)).forEach(v=>{const i=gidx(v.grade);if(i>-1){(byG[i]=byG[i]||[]).push(v)}else{extra.push(v)}});
+ let html="";
+ GRADES.forEach((g,i)=>{
+  const rows=byG[i]||[];
+  html+=`<div class="grade"><div class="gh"><i>${ICONS[i]}</i><h3>${g}</h3><span class="n">${rows.length?rows.length+" شرح":"لسه"}</span></div>`;
+  html+=rows.length?`<ul class="ls">${rows.map(li).join("")}</ul>`:`<div class="soon"><span class="bdg">قريباً</span><span>شروحات ${g} هتتضاف هنا أول ما تنزل</span></div>`;
+  html+=`</div>`;
+ });
+ if(extra.length)html+=`<div class="grade"><div class="gh"><i>+</i><h3>دروس متنوعة</h3><span class="n">${extra.length} شرح</span></div><ul class="ls">${extra.map(li).join("")}</ul></div>`;
+ document.getElementById("grades").innerHTML=html;
+}
+(async()=>{try{
+ const U="https://xsmywimhlcnmyrkxjndy.supabase.co/rest/v1/",K="sb_publishable_FgraVC4XAhhnF8kWZlwrQQ_vTwArRVD",H={apikey:K,Authorization:"Bearer "+K};
+ const l=await fetch(U+"lessons?select=*&order=sort",{headers:H}).then(r=>r.json());
+ render(Array.isArray(l)&&l.length?l:FALLBACK);
+}catch(err){render(FALLBACK)}})();
+</script>
+<a class="homefab" href="./" aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6 12 3.2l9 7.4"/><path d="M5.6 9.7V20.8h12.8V9.7"/><path d="M9.6 20.8v-5.9h4.8v5.9"/></svg></a></body></html>
