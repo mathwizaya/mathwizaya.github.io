@@ -7,6 +7,11 @@
      تلقائياً بعد ١٥ دقيقة، ٣٠ دقيقة، ٤٥ دقيقة...
    - a: رقم الإجابة الصحيحة (0 = أول اختيار). */
 const MWA_QUIZ_INTERVAL = 900;
+/* الأسئلة بتتقرا أولاً من لوحة ميس آية (Supabase · جدول quiz_questions).
+   MWA_QUIZZES تحت هي النسخة الاحتياطية لو النت أو الجدول مرد */
+const MWA_SB_URL="https://xsmywimhlcnmyrkxjndy.supabase.co";
+const MWA_SB_KEY="sb_publishable_FgraVC4XAhhnF8kWZlwrQQ_vTwArRVD";
+const MWA_MAX_TRIES = 2;
 const MWA_QUIZZES = {
   "aDgtnaSx_fI": [ /* Lesson 1: Decimals to the thousandths place · Grade 5 */
     {q:"In the number 6.482, which digit is in the thousandths place?", choices:["6","4","2","8"], a:2},
@@ -26,7 +31,7 @@ const MWAQuiz=(()=>{
     +"@media(max-height:760px){.qz .card{padding:14px}.qz .card h3{font-size:17px;margin-bottom:10px}.qz .card .pill{margin-bottom:8px;font-size:12px}.qz .opts{gap:8px}.qz .opts button{padding:9px 14px;font-size:15px}.qz .msg{margin-top:8px;min-height:20px}}"
     +"@media print{.qz{display:none!important}}";
   document.head.appendChild(st);
-  let player=null,timer=null,checks=[],cur=0,busy=false,vid="",apiLoading=false;
+  let player=null,timer=null,checks=[],cur=0,busy=false,vid="",apiLoading=false,remoteQs=null;
   const $=id=>document.getElementById(id);
   /* للتجربة السريعة: افتح الصفحة بـ ?qztest=10 يخلي أول سؤال يظهر بعد ١٠ ثواني */
   const testT=(()=>{const m=location.search.match(/qztest=(\d+)/);return m?+m[1]:0})();
@@ -40,8 +45,28 @@ const MWAQuiz=(()=>{
   /* حماية السؤال من النسخ والتصوير قدر الإمكان: إخفاء لو الطالب ساب الصفحة،
      ومنع القائمة والنسخ والطباعة. (مفيش موقع يقدر يمنع الاسكرين شوت نفسه) */
   const shield=on=>{const c=$("qzCard");if(c)c.classList.toggle("shielded",!!on&&c.classList.contains("on"));};
+  /* عدّاد المحاولات محفوظ في المتصفح عشان تحديث الصفحة ميصفّرهوش */
+  const tkey=q=>"mwaq:"+vid+":"+q.q.slice(0,40);
+  const getTries=q=>{try{return +localStorage.getItem(tkey(q))||0}catch(e){return 0}};
+  const setTries=(q,n)=>{try{n?localStorage.setItem(tkey(q),n):localStorage.removeItem(tkey(q))}catch(e){}};
+  function fetchQs(id){
+    return new Promise(res=>{
+      let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+      setTimeout(()=>fin(null),4000);
+      try{
+        fetch(MWA_SB_URL+"/rest/v1/quiz_questions?select=question,choices,answer,at_minute,sort&video_id=eq."+encodeURIComponent(id)+"&order=sort.asc",{headers:{apikey:MWA_SB_KEY}})
+          .then(r=>r.ok?r.json():null)
+          .then(rows=>{
+            if(!Array.isArray(rows)||!rows.length)return fin(null);
+            const out=rows.filter(r=>r&&r.question&&Array.isArray(r.choices)&&r.choices.length>1&&r.answer>=0&&r.answer<r.choices.length)
+              .map(r=>({q:r.question,choices:r.choices.map(String),a:+r.answer,t:r.at_minute!=null&&r.at_minute!==""?Math.round(+r.at_minute*60):undefined}));
+            fin(out.length?out:null);
+          }).catch(()=>fin(null));
+      }catch(e){fin(null)}
+    });
+  }
   function open(id,title){
-    vid=id;cur=0;busy=false;
+    vid=id;cur=0;busy=false;remoteQs=null;
     $("qzTitle").textContent=title||"الحصة";
     $("qzCard").classList.remove("on");
     $("qzMsg").textContent="";
@@ -55,7 +80,7 @@ const MWAQuiz=(()=>{
     window.addEventListener("focus",shieldOff);
     window.addEventListener("beforeprint",shieldOn);
     window.addEventListener("afterprint",shieldOff);
-    loadApi(start);
+    fetchQs(id).then(r=>{remoteQs=r;if(vid===id&&$("qz").classList.contains("on"))loadApi(start);});
   }
   const shieldVis=()=>shield(document.hidden);
   const shieldOn=()=>shield(true);
@@ -69,7 +94,7 @@ const MWAQuiz=(()=>{
   }
   function onReady(){
     const dur=player.getDuration()||1e9;
-    const qs=(MWA_QUIZZES[vid]||[]).slice();
+    const qs=(remoteQs||MWA_QUIZZES[vid]||[]).slice();
     checks=qs.map((q,i)=>({t:typeof q.t==="number"?q.t:MWA_QUIZ_INTERVAL*(i+1),q:q}))
              .filter(c=>c.t<dur-4).sort((a,b)=>a.t-b.t);
     if(!checks.length&&qs.length)checks=[{t:Math.max(20,dur-8),q:qs[0]}];
@@ -95,18 +120,32 @@ const MWAQuiz=(()=>{
     $("qzQ").textContent=q.q;
     $("qzMsg").textContent="";$("qzMsg").className="msg";
     const ob=$("qzOpts");ob.innerHTML="";
+    let tries=getTries(q);
     q.choices.forEach((ch,i)=>{
       const b=document.createElement("button");b.type="button";b.textContent=ch;
       b.onclick=()=>{
         const m=$("qzMsg");
         if(i===q.a){
-          b.classList.add("ok");
+          b.classList.add("ok");setTries(q,0);
           Array.prototype.forEach.call(ob.children,x=>{x.disabled=true;});
           m.textContent="برافو! إجابة صحيحة";m.className="msg ok";
           setTimeout(()=>{cur++;dots();$("qzCard").classList.remove("on");box().classList.remove("asking");busy=false;try{player.playVideo();}catch(e){}},1200);
         }else{
           b.classList.add("no");b.disabled=true;
-          m.textContent="إجابة غلط، فكّر كويس وحاول تاني";m.className="msg no";
+          tries++;setTries(q,tries);
+          if(tries>=MWA_MAX_TRIES){
+            Array.prototype.forEach.call(ob.children,(x,k)=>{x.disabled=true;if(k===q.a)x.classList.add("ok");});
+            m.textContent="الإجابة الصح هي: "+q.choices[q.a]+" · هنرجّعك للشرح اللي قبل السؤال عشان تسمعه تاني";m.className="msg no";
+            setTries(q,0);
+            setTimeout(()=>{
+              const back=cur>0?checks[cur-1].t:0;
+              $("qzCard").classList.remove("on");box().classList.remove("asking");
+              try{player.seekTo(Math.max(0,back),true);player.playVideo();}catch(e){}
+              busy=false;
+            },4500);
+          }else{
+            m.textContent="إجابة غلط، باقي محاولة واحدة. فكّر كويس";m.className="msg no";
+          }
         }
       };
       ob.appendChild(b);
