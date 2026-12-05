@@ -132,7 +132,8 @@ function rowsEditor(el,table,cols,rows,defaults,after,order){
   const inp=(c,v)=>{
     if(c.t==="select")return `<select data-k="${c.k}">${c.opts.map(o=>`<option ${o===v?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
     if(c.t==="dt")return `<input type="datetime-local" data-k="${c.k}" value="${v?toLocal(v):""}">`;
-    return `<input data-k="${c.k}" type="${c.t||"text"}" ${c.t==="number"?'step="any" dir="ltr"':""} ${c.dir?'dir="ltr"':""} value="${esc(v)}">`;
+    if(c.t==="area")return `<textarea data-k="${c.k}" rows="2" dir="auto">${esc(v)}</textarea>`;
+    return `<input data-k="${c.k}" type="${c.t||"text"}" ${c.t==="number"?'step="any" dir="ltr"':""} ${c.dir?'dir="ltr"':""} ${c.t==="number"?"":'dir="auto"'} value="${esc(v)}">`;
   };
   const line=(r,isNew)=>`<div class="row" data-id="${r?r.id:""}">${cols.map(c=>`<div><label>${c.l}</label>${inp(c,r?r[c.k]:(defaults[c.k]!==undefined?defaults[c.k]:""))}</div>`).join("")}<div class="acts"><button data-a="save">${isNew?"إضافة":"حفظ"}</button>${isNew?"":'<button class="danger" data-a="del">حذف</button>'}</div></div>`;
   el.innerHTML=`<div id="rows">${rows.map(r=>line(r)).join("")||'<p class="hint">لسه مفيش بيانات.</p>'}</div><h3 style="margin:18px 0 8px">إضافة جديدة</h3>${line(null,true)}`;
@@ -184,7 +185,7 @@ async function tabLessons(){
   const el=$("tabc");const {data,error}=await sb.from("lessons").select("*").order("sort");
   if(error)return flash(el,errTxt(error),"err");
   el.innerHTML='<div class="card"><p class="hint" style="margin:0 0 12px">الشروحات (رابط يوتيوب) بتظهر في الصفحة الرئيسية بالترتيب. لو الرابط فاضي بتظهر كبطاقة قريبًا.</p><div id="le"></div></div>';
-  rowsEditor($("le"),"lessons",[{k:"title",l:"عنوان الشرح"},{k:"url",l:"رابط (يوتيوب)",dir:1},{k:"grade",l:"الصف"},{k:"sort",l:"الترتيب",t:"number"}],data,{sort:(data.length+1)},tabLessons);
+  rowsEditor($("le"),"lessons",[{k:"title",l:"عنوان الشرح",t:"area"},{k:"url",l:"رابط (يوتيوب)",dir:1},{k:"grade",l:"الصف"},{k:"sort",l:"الترتيب",t:"number"}],data,{sort:(data.length+1)},tabLessons);
 }
 async function tabQuiz(){
   const el=$("tabc");el.innerHTML='<div class="card">جاري التحميل...</div>';
