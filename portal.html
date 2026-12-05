@@ -195,7 +195,7 @@ async function tabQuiz(){
   const lessons=(ls||[]).map(l=>({...l,vid:vidOf(l.url)})).filter(l=>l.vid);
   if(!lessons.length){el.innerHTML='<div class="card"><div class="msg info">ضيفي شرح برابط يوتيوب الأول من تبويب "الشروحات"، وبعدها تقدري تكتبي أسئلته هنا.</div></div>';return}
   if(!window.selLesson||!lessons.find(l=>l.vid===window.selLesson))window.selLesson=lessons[0].vid;
-  el.innerHTML=`<div class="card"><p class="hint" style="margin:0 0 12px">الأسئلة دي بتظهر للطالب وهو بيشوف الشرح وبتوقف الفيديو لحد ما يجاوب. لو سبتي خانة الدقيقة فاضية السؤال بيظهر لوحده كل ١٥ دقيقة (ربع ساعة) بالترتيب. الطالب معاه محاولتين، وبعدها الشرح بيرجع من اللي قبل السؤال.</p><label>اختاري الشرح</label><select id="ql">${lessons.map(l=>`<option value="${l.vid}" ${l.vid===window.selLesson?"selected":""}>${esc(l.title)}</option>`).join("")}</select><div id="qe" style="margin-top:14px"></div></div>`;
+  el.innerHTML=`<div class="card"><p class="hint" style="margin:0 0 12px">الأسئلة دي بتظهر للطالب وهو بيشوف الشرح وبتوقف الفيديو لحد ما يجاوب. لو سبتي خانة الدقيقة فاضية السؤال بيظهر لوحده كل ١٥ دقيقة (ربع ساعة) بالترتيب. الطالب معاه محاولتين، وبعدها الشرح بيرجع من اللي قبل السؤال.</p><label>اختاري الشرح</label><select id="ql" dir="auto">${lessons.map(l=>`<option value="${l.vid}" ${l.vid===window.selLesson?"selected":""}>${esc(l.title)}</option>`).join("")}</select><div id="qe" style="margin-top:14px"></div></div>`;
   $("ql").onchange=e=>{window.selLesson=e.target.value;loadQ()};
   loadQ();
   async function loadQ(){
