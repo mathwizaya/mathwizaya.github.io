@@ -9,6 +9,16 @@
   }
 
   if ('serviceWorker' in navigator) {
+    var hadController = !!navigator.serviceWorker.controller;
+    /* When a new service worker takes over, refresh once so the open page and the
+       installed app show the same version straight away instead of one launch late. */
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) { hadController = true; return; }
+      if (document.visibilityState === 'hidden') return;
+      var active = document.activeElement;
+      if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return; /* never wipe what she is typing */
+      window.location.reload();
+    });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () { /* SW is a bonus, never break the page */ });
     });
