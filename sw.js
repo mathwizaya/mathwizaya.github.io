@@ -1,9 +1,10 @@
 /* Math Wiz Aya — service worker (app shell + offline pages) */
-const VERSION = 'mwa-pwa-v2';
+const VERSION = 'mwa-pwa-v3';
 const CORE = [
   '/', '/index.html', '/portal.html', '/lessons.html', '/courses.html',
   '/quiz.js', '/pwa.js', '/manifest.json',
-  '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'
+  '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png',
+  '/favicon-16.png', '/favicon-32.png', '/favicon.ico'
 ];
 
 self.addEventListener('install', (event) => {
