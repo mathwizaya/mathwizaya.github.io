@@ -208,8 +208,8 @@ async function tabStudents(){
   rowsEditor($("se"),"students",[{k:"name",l:"الاسم"},{k:"grade",l:"الصف"},{k:"level",l:"المستوى"}],studs,{},tabStudents,undefined,async(r)=>{
     if(!r)return null;
     const [res,links]=await Promise.all([
-      sb.from("results").select("id",{count:"exact",head:true}).eq("student_id",r.id),
-      sb.from("parent_students").select("id",{count:"exact",head:true}).eq("student_id",r.id)
+      sb.from("results").select("*",{count:"exact",head:true}).eq("student_id",r.id),
+      sb.from("parent_students").select("*",{count:"exact",head:true}).eq("student_id",r.id)
     ]);
     const nr=(res&&res.count)||0, nl=(links&&links.count)||0;
     return {
