@@ -1,5 +1,5 @@
 /* Math Wiz Aya — service worker (app shell + offline pages) */
-const VERSION = 'mwa-pwa-v12';
+const VERSION = 'mwa-pwa-v13';
 const CORE = [
   '/', '/index.html', '/portal.html', '/lessons.html', '/courses.html',
   '/quiz.js', '/pwa.js', '/manifest.json',
@@ -7,12 +7,21 @@ const CORE = [
   '/favicon-16.png', '/favicon-32.png', '/favicon.ico'
 ];
 
+function timeout(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSION);
-    await Promise.all(CORE.map(async (url) => {
-      try { await cache.add(new Request(url, { cache: 'reload' })); } catch (e) { /* one missing file must not break install */ }
-    }));
+    const save = (async () => {
+      await Promise.all(CORE.map(async (url) => {
+        try { await cache.add(new Request(url, { cache: 'reload' })); } catch (e) { /* one missing file must not break install */ }
+      }));
+    })();
+    /* A slow file must never hold the new version hostage: after 10 s we go live
+       with whatever is saved and the rest fills in from normal use. */
+    await Promise.race([save, timeout(10000)]);
     await self.skipWaiting();
   })());
 });
@@ -24,10 +33,6 @@ self.addEventListener('activate', (event) => {
     await self.clients.claim();
   })());
 });
-
-function timeout(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 /* Navigations: hand back the saved page immediately and refresh it in the background.
    Waiting on the network (the old code waited up to 5 s) left the app on a blank screen

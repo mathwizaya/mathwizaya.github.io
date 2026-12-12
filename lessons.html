@@ -71,15 +71,20 @@ footer{text-align:center;padding:24px 16px 96px;color:#7a74a0;font-size:14px}
 (function(){
   var el=document.getElementById('mwa-splash'); if(!el) return;
   try{ sessionStorage.setItem('mwaSplash','1'); }catch(e){}
-  var gone=false;
-  function hide(){
+  var t0=Date.now(), MIN=400, gone=false, waiting=false;
+  function fade(){
     if(gone) return; gone=true;
     el.style.opacity='0';
     setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },300);
   }
+  function hide(){
+    var left=MIN-(Date.now()-t0);
+    if(left>0 && !waiting){ waiting=true; setTimeout(fade,left); return; }
+    fade();
+  }
   if(document.readyState==='interactive'||document.readyState==='complete') hide();
   else document.addEventListener('DOMContentLoaded',hide);
-  setTimeout(hide,3000);
+  setTimeout(fade,3000);
 })();
 </script>
 
