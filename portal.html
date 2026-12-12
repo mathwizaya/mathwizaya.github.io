@@ -127,8 +127,40 @@ function adminView(){
   app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;adminView()});
   ({students:tabStudents,parents:tabParents,lessons:tabLessons,quiz:tabQuiz,classes:tabClasses})[tab]();
 }
+/* ---- type-the-name confirmation for destructive deletes ---- */
+function askDelete(spec){
+  return new Promise(resolve=>{
+    const back=document.createElement("div");
+    back.style.cssText="position:fixed;inset:0;background:rgba(20,12,60,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl";
+    back.innerHTML=`<div style="background:#fff;border-radius:20px;max-width:430px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(20,12,60,.35);font-family:inherit;text-align:right">
+      <h3 style="margin:0 0 10px;color:#b00020;font-size:19px">${esc(spec.title)}</h3>
+      <p style="margin:0 0 10px;color:#2b1a7a;font-weight:800;font-size:17px">${esc(spec.name)}</p>
+      <p style="margin:0 0 14px;color:#4a4166;font-size:14px;line-height:1.8">${spec.warn}</p>
+      <label style="display:block;font-size:13px;color:#6b6480;margin-bottom:6px">اكتبي الاسم للتأكيد: <b style="color:#2b1a7a">${esc(spec.name)}</b></label>
+      <input id="delName" autocomplete="off" dir="auto" style="width:100%;padding:12px;border:2px solid #e3ddff;border-radius:12px;font:inherit;box-sizing:border-box">
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button id="delNo" type="button" style="flex:1;background:#eee;border:0;border-radius:12px;padding:13px;font:inherit;cursor:pointer;color:#333">إلغاء</button>
+        <button id="delYes" type="button" disabled style="flex:1;background:#b00020;color:#fff;border:0;border-radius:12px;padding:13px;font:inherit;cursor:pointer;opacity:.45">حذف نهائي</button>
+      </div></div>`;
+    document.body.appendChild(back);
+    const inp=back.querySelector("#delName"), yes=back.querySelector("#delYes");
+    const close=v=>{back.remove();resolve(v)};
+    const check=()=>{const ok=inp.value.trim()===String(spec.name).trim();yes.disabled=!ok;yes.style.opacity=ok?"1":".45"};
+    inp.oninput=check; inp.onkeydown=e=>{if(e.key==="Enter"&&!yes.disabled)close(true)};
+    yes.onclick=()=>{if(!yes.disabled)close(true)};
+    back.querySelector("#delNo").onclick=()=>close(false);
+    back.addEventListener("click",e=>{if(e.target===back)close(false)});
+    setTimeout(()=>inp.focus(),50);
+  });
+}
+async function runDelete(spec,work){
+  if(!await askDelete(spec))return false;
+  const r=await work();
+  if(r&&r.error){flash($("tabc"),errTxt(r.error),"err");return false}
+  return true;
+}
 /* generic editable rows: cols [{k,l,t,opts}] */
-function rowsEditor(el,table,cols,rows,defaults,after,order){
+function rowsEditor(el,table,cols,rows,defaults,after,order,delGuard){
   const inp=(c,v)=>{
     if(c.t==="select")return `<select data-k="${c.k}">${c.opts.map(o=>`<option ${o===v?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
     if(c.t==="dt")return `<input type="datetime-local" data-k="${c.k}" value="${v?toLocal(v):""}">`;
@@ -148,7 +180,20 @@ function rowsEditor(el,table,cols,rows,defaults,after,order){
       flash(el,"تم الحفظ");setTimeout(after,500);
     };
     const d=row.querySelector('[data-a="del"]');
-    if(d)d.onclick=async()=>{if(!confirm("متأكدة من الحذف؟"))return;const r=await sb.from(table).delete().eq("id",row.dataset.id);if(r.error)return flash(el,errTxt(r.error),"err");after()};
+    if(d)d.onclick=async()=>{
+      const orig=(rows||[]).find(r=>String(r.id)===String(row.dataset.id));
+      let cascade=null;
+      if(delGuard){
+        const spec=await delGuard(orig,row);
+        if(!spec)return;
+        cascade=spec.cascade||null;
+        if(!await askDelete(spec))return;
+      } else if(!confirm("متأكدة من الحذف؟")) return;
+      if(cascade){const c=await cascade();if(c&&c.error)return flash(el,errTxt(c.error),"err")}
+      const r=await sb.from(table).delete().eq("id",row.dataset.id);
+      if(r.error)return flash(el,errTxt(r.error),"err");
+      after();
+    };
   });
 }
 function toLocal(iso){const d=new Date(iso),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
@@ -160,7 +205,24 @@ async function tabStudents(){
   if(!selStudent||!studs.find(s=>s.id===selStudent))selStudent=studs[0]&&studs[0].id;
   el.innerHTML=`<div class="card"><h2 style="margin-top:0">الطلاب</h2><div id="se"></div></div>
   <div class="card"><h2 style="margin-top:0">نتائج طالب</h2><label>اختاري الطالب</label><select id="ss">${studs.map(s=>`<option value="${s.id}" ${s.id===selStudent?"selected":""}>${esc(s.name)}</option>`).join("")}</select><div id="re" style="margin-top:14px"></div></div>`;
-  rowsEditor($("se"),"students",[{k:"name",l:"الاسم"},{k:"grade",l:"الصف"},{k:"level",l:"المستوى"}],studs,{},tabStudents);
+  rowsEditor($("se"),"students",[{k:"name",l:"الاسم"},{k:"grade",l:"الصف"},{k:"level",l:"المستوى"}],studs,{},tabStudents,undefined,async(r)=>{
+    if(!r)return null;
+    const [res,links]=await Promise.all([
+      sb.from("results").select("id",{count:"exact",head:true}).eq("student_id",r.id),
+      sb.from("parent_students").select("id",{count:"exact",head:true}).eq("student_id",r.id)
+    ]);
+    const nr=(res&&res.count)||0, nl=(links&&links.count)||0;
+    return {
+      title:"حذف طالب",
+      name:r.name||"",
+      warn:`هيتشال الطالب <b>${esc(r.name||"")}</b> ومعاه <b>${nr}</b> نتيجة و<b>${nl}</b> ربط بولي أمر. مفيش رجوع بعد الحذف.`,
+      cascade:async()=>{
+        const a=await sb.from("results").delete().eq("student_id",r.id);
+        if(a&&a.error)return a;
+        return await sb.from("parent_students").delete().eq("student_id",r.id);
+      }
+    };
+  });
   $("ss").onchange=e=>{selStudent=e.target.value;loadRes()};
   loadRes();
   async function loadRes(){
@@ -173,11 +235,27 @@ async function tabParents(){
   const el=$("tabc");el.innerHTML='<div class="card">جاري التحميل...</div>';
   const [p,s,l]=await Promise.all([sb.from("profiles").select("*").eq("role","parent").order("created_at",{ascending:false}),sb.from("students").select("id,name").order("name"),sb.from("parent_students").select("*")]);
   if(p.error)return flash(el,errTxt(p.error),"err");
-  const sn=Object.fromEntries((s.data||[]).map(x=>[x.id,x.name]));
-  el.innerHTML=`<div class="card"><p class="hint" style="margin:0 0 12px">أي ولي أمر جديد بيسجل بنفسه، وميشوفش أي بيانات لحد ما تربطيه بابنه هنا. اختاري الطالب واضغطي ربط.</p>${(p.data||[]).map(x=>{const mine=(l.data||[]).filter(k=>k.parent_id===x.id);return `<div class="row" data-p="${x.id}"><div><b>${esc(x.full_name||"-")}</b><br><span dir="ltr" class="hint">${esc(x.email||"")} ${esc(x.phone||"")}</span><br><span class="hint">الابن المطلوب: ${esc(x.child_name||"-")}</span></div><div>${mine.length?mine.map(k=>`<span class="chip">${esc(sn[k.student_id]||"?")}<button data-un="${k.student_id}" title="فك الربط">×</button></span>`).join(""):'<span class="chip" style="background:#fff4cc;color:#6b5200">غير مربوط</span>'}</div><div class="acts"><select>${(s.data||[]).map(y=>`<option value="${y.id}">${esc(y.name)}</option>`).join("")}</select><button data-link>ربط</button></div></div>`}).join("")||'<p class="hint">لسه مفيش أولياء أمور مسجلين.</p>'}</div>`;
+  if(s.error)flash(el,"مش قادر أقرأ قايمة الطلاب: "+(s.error.message||""),"err");
+  const studsList=s.data||[];
+  const sn=Object.fromEntries(studsList.map(x=>[x.id,x.name]));
+  el.innerHTML=`<div class="card"><p class="hint" style="margin:0 0 12px">أي ولي أمر جديد بيسجل بنفسه، وميشوفش أي بيانات لحد ما تربطيه بابنه هنا. اختاري الطالب واضغطي ربط.</p>${(p.data||[]).map(x=>{const mine=(l.data||[]).filter(k=>k.parent_id===x.id);return `<div class="row" data-p="${x.id}"><div><b>${esc(x.full_name||"-")}</b><br><span dir="ltr" class="hint">${esc(x.email||"")} ${esc(x.phone||"")}</span><br><span class="hint">الابن المطلوب: ${esc(x.child_name||"-")}</span></div><div>${mine.length?mine.map(k=>`<span class="chip">${esc(sn[k.student_id]||"?")}<button data-un="${k.student_id}" title="فك الربط">×</button></span>`).join(""):'<span class="chip" style="background:#fff4cc;color:#6b5200">غير مربوط</span>'}</div><div class="acts">${studsList.length?`<select>${studsList.map(y=>`<option value="${y.id}">${esc(y.name)}</option>`).join("")}</select><button data-link>ربط</button>`:'<span class="hint" style="max-width:220px">مفيش طلاب مسجلين لسه. ضيفي الطالب من تبويب «الطلاب والنتائج» الأول، وبعدها اربطيه من هنا.</span>'}<button class="danger" data-pdel>حذف</button></div></div>`}).join("")||'<p class="hint">لسه مفيش أولياء أمور مسجلين.</p>'}</div>`;
   el.querySelectorAll("[data-p]").forEach(row=>{
     const pid=row.dataset.p;
-    row.querySelector("[data-link]").onclick=async()=>{const sid=row.querySelector("select").value;if(!sid)return;const r=await sb.from("parent_students").upsert({parent_id:pid,student_id:sid});if(r.error)return flash(el,errTxt(r.error),"err");tabParents()};
+    const linkBtn=row.querySelector("[data-link]");
+    if(linkBtn)linkBtn.onclick=async()=>{const sid=row.querySelector("select").value;if(!sid)return;const r=await sb.from("parent_students").upsert({parent_id:pid,student_id:sid});if(r.error)return flash(el,errTxt(r.error),"err");tabParents()};
+    const pdel=row.querySelector("[data-pdel]");
+    if(pdel)pdel.onclick=async()=>{
+      const prof=(p.data||[]).find(x=>x.id===pid)||{};
+      const mine=(l.data||[]).filter(k=>k.parent_id===pid);
+      const nm=prof.full_name||prof.email||"";
+      const ok=await runDelete({
+        title:"حذف ولي أمر",
+        name:nm,
+        warn:`هيتشال حساب ولي الأمر من الموقع خالص، ومعاه <b>${mine.length}</b> ربط بالطلاب. الإيميل وكلمة السر بتاعته هيفضلوا موجودين في النظام، بس مش هيشوف أي بيانات ولا نتايج.`,
+        cascade:async()=>await sb.from("parent_students").delete().eq("parent_id",pid)
+      },async()=>await sb.from("profiles").delete().eq("id",pid));
+      if(ok)tabParents();
+    };
     row.querySelectorAll("[data-un]").forEach(b=>b.onclick=async()=>{const r=await sb.from("parent_students").delete().eq("parent_id",pid).eq("student_id",b.dataset.un);if(r.error)return flash(el,errTxt(r.error),"err");tabParents()});
   });
 }
