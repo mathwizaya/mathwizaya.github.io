@@ -1,5 +1,5 @@
 /* Math Wiz Aya — service worker (app shell + offline pages) */
-const VERSION = 'mwa-pwa-v11';
+const VERSION = 'mwa-pwa-v12';
 const CORE = [
   '/', '/index.html', '/portal.html', '/lessons.html', '/courses.html',
   '/quiz.js', '/pwa.js', '/manifest.json',
@@ -35,14 +35,17 @@ function timeout(ms) {
 async function navigationResponse(event, request) {
   const cache = await caches.open(VERSION);
   const url = new URL(request.url);
+  /* One saved shell serves every query string on the same path. */
+  const key = url.origin + url.pathname;
 
-  const refresh = fetch(request).then((response) => {
-    if (response && response.ok) cache.put(request, response.clone());
+  /* no-store: the browser's own HTTP cache must not hand us a stale page again. */
+  const refresh = fetch(request, { cache: 'no-store' }).then((response) => {
+    if (response && response.ok) cache.put(key, response.clone());
     return response;
   }).catch(() => null);
 
-  const cached = (await cache.match(request, { ignoreSearch: true })) ||
-    (await cache.match(url.pathname, { ignoreSearch: true })) ||
+  const cached = (await cache.match(key)) ||
+    (await cache.match(url.pathname)) ||
     (await cache.match('/index.html'));
 
   if (cached) {
@@ -52,7 +55,6 @@ async function navigationResponse(event, request) {
 
   /* First ever visit, nothing saved yet: give the network a short, fixed window. */
   const fresh = await Promise.race([refresh, timeout(6000).then(() => null)]);
-  if (fresh && fresh.ok) return fresh;
   if (fresh) return fresh;
   return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">'
     + '<meta name="viewport" content="width=device-width,initial-scale=1">'
