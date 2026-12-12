@@ -1,8 +1,8 @@
 /* Math Wiz Aya — service worker (app shell + offline pages) */
-const VERSION = 'mwa-pwa-v13';
+const VERSION = 'mwa-pwa-v14';
 const CORE = [
   '/', '/index.html', '/portal.html', '/lessons.html', '/courses.html',
-  '/quiz.js', '/pwa.js', '/manifest.json',
+  '/quiz.js', '/pwa.js', '/manifest.json', '/supabase-js.js',
   '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png',
   '/favicon-16.png', '/favicon-32.png', '/favicon.ico'
 ];
@@ -103,11 +103,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  if (url.origin !== self.location.origin) {
-    /* only the Supabase JS library is worth keeping, so the portal opens offline */
-    if (url.hostname === 'cdn.jsdelivr.net') event.respondWith(cacheFirstExternal(request));
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(navigationResponse(event, request));
