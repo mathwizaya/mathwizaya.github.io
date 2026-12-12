@@ -1,8 +1,8 @@
 /* Math Wiz Aya — service worker (app shell + offline pages) */
-const VERSION = 'mwa-pwa-v14';
+const VERSION = 'mwa-pwa-v15';
 const CORE = [
   '/', '/index.html', '/portal.html', '/lessons.html', '/courses.html',
-  '/quiz.js', '/pwa.js', '/manifest.json', '/supabase-js.js',
+  '/quiz.js', '/pwa.js', '/manifest.json', '/supabase-js.js', '/welcome/welcome-1170x2532.jpg',
   '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png',
   '/favicon-16.png', '/favicon-32.png', '/favicon.ico'
 ];
