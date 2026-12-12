@@ -67,6 +67,45 @@ footer{text-align:center;padding:24px 16px 96px;color:#7a74a0;font-size:14px}
 .qz .dots i.done{background:#138a4a}
 .qz .dots i.now{background:#ffd54a;outline:2px solid #2b1a7a}
 .homefab{position:fixed;inset-inline-end:18px;bottom:18px;z-index:90;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ffd54a;color:#2b1a7a;border:none;box-shadow:0 10px 26px rgba(43,26,122,.35);text-decoration:none;transition:background .2s,color .2s,transform .2s}.homefab:hover,.homefab:focus-visible{transform:translateY(-3px)}.homefab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:800px){.homefab{width:46px;height:46px;inset-inline-end:14px;bottom:14px}.homefab svg{width:22px;height:22px}}</style></head><body>
+<div id="mwa-boot" role="status" aria-live="polite">
+<div class="mwa-boot-in">
+<span class="mwa-boot-sp" aria-hidden="true"></span>
+<p>جاري التحميل…</p>
+<button type="button" id="mwa-boot-retry" hidden>إعادة المحاولة</button>
+</div>
+</div>
+<style>
+#mwa-boot{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(135deg,#2b1a7a,#6b3df0 60%,#ff6fb1);transition:opacity .25s ease}
+#mwa-boot .mwa-boot-in{text-align:center;color:#fff;font-family:"Noto Sans Arabic",system-ui,Arial,sans-serif;font-weight:800}
+#mwa-boot p{margin:14px 0 0;font-size:17px;letter-spacing:.2px}
+#mwa-boot .mwa-boot-sp{display:inline-block;width:44px;height:44px;border-radius:50%;
+border:4px solid rgba(255,255,255,.28);border-top-color:#ffd54a;animation:mwa-spin .8s linear infinite}
+@keyframes mwa-spin{to{transform:rotate(360deg)}}
+#mwa-boot button{margin-top:16px;background:#ffd54a;color:#2b1a7a;border:0;border-radius:30px;
+padding:12px 26px;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+#mwa-boot button[hidden]{display:none}
+</style>
+<script>
+(function(){
+  var el=document.getElementById('mwa-boot'); if(!el) return;
+  var gone=false;
+  function hide(){
+    if(gone) return; gone=true;
+    el.style.opacity='0';
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },260);
+  }
+  if(document.readyState==='interactive'||document.readyState==='complete') hide();
+  else document.addEventListener('DOMContentLoaded',hide);
+  setTimeout(hide,3000);
+  setTimeout(function(){
+    if(gone) return;
+    var b=document.getElementById('mwa-boot-retry');
+    if(b){ b.hidden=false; b.onclick=function(){ location.reload(); }; }
+  },6000);
+})();
+</script>
+
 <div class="hero"><span class="sym" style="font-size:150px;left:3%;bottom:-24px">∑</span><span class="sym" style="font-size:110px;right:8%;top:30px">π</span>
 <nav><div class="logo"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="15" fill="#ffd54a"/><text x="26" y="37" text-anchor="middle" font-size="34" font-weight="800" fill="#2b1a7a" font-family="Georgia,serif">π</text><circle cx="42" cy="11" r="6" fill="#ff6fb1"/><path d="M42 8v6M39 11h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg><span>Math <b>Wiz</b> Aya</span></div><div><a href="index.html#about">عن ميس آية</a><a class="on" href="courses.html">الكورسات</a><a href="lessons.html">الشروحات</a><a href="portal.html">متابعة ولي الأمر</a><a href="index.html#contact">تواصل معنا</a></div></nav>
 <h1>الكورسات · <span>اختار مرحلة ابنك</span></h1>

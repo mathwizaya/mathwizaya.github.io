@@ -1,5 +1,5 @@
 /* Math Wiz Aya — service worker (app shell + offline pages) */
-const VERSION = 'mwa-pwa-v8';
+const VERSION = 'mwa-pwa-v9';
 const CORE = [
   '/', '/index.html', '/portal.html', '/lessons.html', '/courses.html',
   '/quiz.js', '/pwa.js', '/manifest.json',
@@ -29,25 +29,42 @@ function timeout(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function networkFirstNavigation(request) {
+/* Navigations: hand back the saved page immediately and refresh it in the background.
+   Waiting on the network (the old code waited up to 5 s) left the app on a blank screen
+   on a slow phone connection. */
+async function navigationResponse(event, request) {
   const cache = await caches.open(VERSION);
-  try {
-    const response = await Promise.race([
-      fetch(request),
-      timeout(5000).then(() => Promise.reject(new Error('timeout')))
-    ]);
+  const url = new URL(request.url);
+
+  const refresh = fetch(request).then((response) => {
     if (response && response.ok) cache.put(request, response.clone());
     return response;
-  } catch (e) {
-    const url = new URL(request.url);
-    return (await cache.match(request)) ||
-      (await cache.match(url.pathname)) ||
-      (await cache.match('/index.html')) ||
-      new Response('<h1 dir="rtl">لا يوجد اتصال بالإنترنت</h1>', {
-        status: 503,
-        headers: { 'Content-Type': 'text/html; charset=utf-8' }
-      });
+  }).catch(() => null);
+
+  const cached = (await cache.match(request, { ignoreSearch: true })) ||
+    (await cache.match(url.pathname, { ignoreSearch: true })) ||
+    (await cache.match('/index.html'));
+
+  if (cached) {
+    event.waitUntil(refresh);
+    return cached;
   }
+
+  /* First ever visit, nothing saved yet: give the network a short, fixed window. */
+  const fresh = await Promise.race([refresh, timeout(6000).then(() => null)]);
+  if (fresh && fresh.ok) return fresh;
+  if (fresh) return fresh;
+  return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<title>ميس آية</title><body style="margin:0;font-family:system-ui,Arial;background:#fbf9ff;color:#1b1340;'
+    + 'display:flex;align-items:center;justify-content:center;height:100vh;text-align:center">'
+    + '<div><h1 style="font-size:22px">تعذر تحميل الصفحة</h1>'
+    + '<p style="color:#5a5480">اتأكد من الإنترنت وجرب تاني.</p>'
+    + '<button onclick="location.reload()" style="background:#2b1a7a;color:#fff;border:0;border-radius:30px;'
+    + 'padding:12px 26px;font-size:16px;font-weight:800">إعادة المحاولة</button></div></body></html>', {
+      status: 200,
+      headers: { 'Content-Type': 'text/html; charset=utf-8' }
+    });
 }
 
 async function staleWhileRevalidate(request) {
@@ -86,7 +103,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirstNavigation(request));
+    event.respondWith(navigationResponse(event, request));
   } else {
     event.respondWith(staleWhileRevalidate(request));
   }
