@@ -45,6 +45,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;text-
 <script>
 (function(){
   var el=document.getElementById('mwa-welcome'); if(!el) return;
+  /* Already seen in this session: drop it and never touch the page scroll. */
+  if(document.documentElement.className.indexOf('mwa-nowelcome')>-1){ if(el.parentNode) el.parentNode.removeChild(el); return; }
   try{ sessionStorage.setItem('mwaWelcome','1'); }catch(e){}
   var html=document.documentElement, body=document.body;
   html.style.overflow='hidden'; body.style.overflow='hidden';

@@ -1,5 +1,5 @@
 /* Math Wiz Aya — service worker (app shell + offline pages) */
-const VERSION = 'mwa-pwa-v15';
+const VERSION = 'mwa-pwa-v16';
 const CORE = [
   '/', '/index.html', '/portal.html', '/lessons.html', '/courses.html',
   '/quiz.js', '/pwa.js', '/manifest.json', '/supabase-js.js', '/welcome/welcome-1170x2532.jpg',
